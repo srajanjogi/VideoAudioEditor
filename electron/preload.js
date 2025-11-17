@@ -24,5 +24,6 @@ contextBridge.exposeInMainWorld("mediaAPI", {
   mergeAudioIntoVideo: (payload) => ipcRenderer.invoke("media:merge-audio", payload),
   cutVideo: (payload) => ipcRenderer.invoke("media:cut", payload),
   splitVideo: (payload) => ipcRenderer.invoke("media:split", payload),
+  insertClip: (payload) => ipcRenderer.invoke("media:insert-video", payload),
   revealInFolder: (filePath) => ipcRenderer.invoke("shell:reveal-in-folder", filePath)
 });

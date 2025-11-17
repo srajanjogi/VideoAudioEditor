@@ -40,6 +40,12 @@
   margin: 0;
 }
 
+.description {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #a1a1b5;
+}
+
 .buttons-row,
 .inputs-row,
 .result-row {

@@ -11,6 +11,10 @@ function App() {
   const [splitOutputs, setSplitOutputs] = useState([]);
   const [cutResult, setCutResult] = useState(null);
   const [mergeResult, setMergeResult] = useState(null);
+  const [insertClipPath, setInsertClipPath] = useState(null);
+  const [insertBaseRange, setInsertBaseRange] = useState({ start: 5, end: 10 });
+  const [insertClipRange, setInsertClipRange] = useState({ start: 0, end: 5 });
+  const [insertResult, setInsertResult] = useState(null);
   const [status, setStatus] = useState("");
   const [cutTimes, setCutTimes] = useState({ start: 0, end: 5 });
 
@@ -43,6 +47,16 @@ function App() {
     if (pickedPath) {
       setAudioPath(pickedPath);
       setStatus(`Loaded audio: ${pickedPath}`);
+    }
+  };
+
+  const pickInsertClip = async () => {
+    if (!ensureMediaApi()) return;
+
+    const pickedPath = await mediaAPI.openVideoFile();
+    if (pickedPath) {
+      setInsertClipPath(pickedPath);
+      setStatus(`Insert clip ready: ${pickedPath}`);
     }
   };
 
@@ -117,6 +131,58 @@ function App() {
     await mediaAPI.revealInFolder(filePath);
   };
 
+  const insertClip = async () => {
+    if (!ensureMediaApi() || !videoPath) {
+      setStatus("Pick a base video first.");
+      return;
+    }
+
+    if (!insertClipPath) {
+      setStatus("Pick the clip you want to insert.");
+      return;
+    }
+
+    const baseStart = Number(insertBaseRange.start);
+    const baseEnd = Number(insertBaseRange.end);
+    if (
+      Number.isNaN(baseStart) ||
+      Number.isNaN(baseEnd) ||
+      baseStart < 0 ||
+      baseEnd <= baseStart
+    ) {
+      setStatus("Provide valid base start/end times (end > start).");
+      return;
+    }
+
+    const clipStart = Number(insertClipRange.start);
+    const clipEnd = Number(insertClipRange.end);
+    if (
+      Number.isNaN(clipStart) ||
+      Number.isNaN(clipEnd) ||
+      clipStart < 0 ||
+      clipEnd <= clipStart
+    ) {
+      setStatus("Provide valid insert clip start/end times (end > start).");
+      return;
+    }
+
+    try {
+      setStatus("Inserting clip...");
+      const { outputPath } = await mediaAPI.insertClip({
+        basePath: videoPath,
+        insertPath: insertClipPath,
+        baseStart,
+        baseEnd,
+        clipStart,
+        clipEnd
+      });
+      setInsertResult(outputPath);
+      setStatus(`Inserted clip successfully! Saved to ${outputPath}`);
+    } catch (error) {
+      setStatus(`Failed to insert clip: ${error.message}`);
+    }
+  };
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -157,7 +223,7 @@ function App() {
       </section>
 
       <section className="panel">
-        <h2>3. Cut Clip</h2>
+        <h2 >3. Cut Clip</h2>
         <div className="inputs-row">
           <label>
             Start (seconds)
@@ -220,6 +286,90 @@ function App() {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="panel">
+        <h2>5. Insert Clip Into Video</h2>
+        <p className="description">
+          Split the base video at a specific timestamp and stitch another clip between the segments.
+        </p>
+        <div className="buttons-row">
+          <button onClick={pickInsertClip}>Pick Clip To Insert</button>
+          {insertClipPath && <span className="path-label">{insertClipPath}</span>}
+        </div>
+        <div className="inputs-row">
+          <label>
+            Base start (seconds)
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              value={insertBaseRange.start}
+              onChange={(event) =>
+                setInsertBaseRange((prev) => ({
+                  ...prev,
+                  start: event.target.value
+                }))
+              }
+            />
+          </label>
+          <label>
+            Base end (seconds)
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              value={insertBaseRange.end}
+              onChange={(event) =>
+                setInsertBaseRange((prev) => ({
+                  ...prev,
+                  end: event.target.value
+                }))
+              }
+            />
+          </label>
+        </div>
+        <div className="inputs-row">
+          <label>
+            Insert clip start (seconds)
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              value={insertClipRange.start}
+              onChange={(event) =>
+                setInsertClipRange((prev) => ({
+                  ...prev,
+                  start: event.target.value
+                }))
+              }
+            />
+          </label>
+          <label>
+            Insert clip end (seconds)
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              value={insertClipRange.end}
+              onChange={(event) =>
+                setInsertClipRange((prev) => ({
+                  ...prev,
+                  end: event.target.value
+                }))
+              }
+            />
+          </label>
+          <button onClick={insertClip} disabled={!videoPath || !insertClipPath}>
+            Insert Clip
+          </button>
+        </div>
+        {insertResult && (
+          <div className="result-row">
+            <span>{insertResult}</span>
+            <button onClick={() => revealFile(insertResult)}>Show in folder</button>
+          </div>
         )}
       </section>
 

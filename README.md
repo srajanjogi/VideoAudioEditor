@@ -6,6 +6,7 @@ This project stitches together a desktop video-editing experience using an Elect
 - Attach an external audio track
 - Cut a sub-clip by start/end timestamps
 - Split the video into equal-length segments
+- Break a video at any timestamp and insert another clip seamlessly
 
 > ⚠️ **FFmpeg is required.** Install the FFmpeg CLI and ensure the `ffmpeg` binary is available on your system `PATH`. On Windows you can use [ffmpeg.org/download.html](https://ffmpeg.org/download.html) or [gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
 
@@ -88,7 +89,8 @@ Open two terminals from the repo root:
 3. Use **Merge Audio Track** to create a new video with the added audio.
 4. Use **Cut Clip** with start/end times (in seconds) to export a sub-clip.
 5. Use **Split Video** to divide the source into equal-length segments.
-6. Results are written under your OS video folder (e.g., `Videos/VideoEditor/exports` on Windows). Use **Show in folder** to reveal the files.
+6. Use **Insert Clip Into Video** to choose another clip, set the base start/end timestamps where it should be inserted, and define the clip’s own start/end segment to splice in.
+7. Results are written under your OS video folder (e.g., `Videos/VideoEditor/exports` on Windows). Use **Show in folder** to reveal the files.
 
 ---
 
@@ -115,4 +117,6 @@ When ready to distribute:
 - **Security restrictions** – all file access happens via the preload bridge. Avoid enabling `nodeIntegration` in the renderer.
 
 Happy editing! 🎬
+
+
 
