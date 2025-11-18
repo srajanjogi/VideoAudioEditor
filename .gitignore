@@ -6,3 +6,12 @@ Thumbs.db
 /.env
 
 
+node_modules/
+dist/
+out/
+build/
+electron-builder/
+*.exe
+*.dll
+*.zip
+*.asar
