@@ -187,6 +187,9 @@ function App() {
     <div className="app-shell">
       <header className="app-header">
         <h1>Electron Video Editor</h1>
+        <p className="tagline">
+          Craft quick edits, layer audio, and splice clips without leaving your desktop.
+        </p>
         {!ready && (
           <p className="warning">
             Open the project via Electron to unlock file system access.
